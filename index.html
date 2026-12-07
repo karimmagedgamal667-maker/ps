@@ -16,6 +16,7 @@
       --primary: #3b82f6;
       --primary-glow: rgba(59, 130, 246, 0.25);
       --accent: #10b981;
+      --warning: #f59e0b;
       --danger: #ef4444;
       --text: #f8fafc;
       --muted: #94a3b8;
@@ -48,7 +49,7 @@
 
     header {
       text-align: center;
-      padding: 12px 0 4px;
+      padding: 10px 0 2px;
     }
 
     header h1 {
@@ -85,6 +86,15 @@
       align-items: center;
     }
 
+    .badge-active {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--accent);
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
     /* Mode Switch */
     .mode-switch {
       display: grid;
@@ -103,7 +113,7 @@
       padding: 10px;
       border-radius: 9px;
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       cursor: pointer;
       transition: 0.2s;
     }
@@ -141,7 +151,7 @@
       color: var(--text);
       padding: 10px 12px;
       border-radius: 10px;
-      font-size: 1rem;
+      font-size: 0.95rem;
       font-weight: 700;
       outline: none;
       transition: 0.2s;
@@ -151,8 +161,7 @@
       border-color: var(--primary);
     }
 
-    /* Saved Places */
-    .save-place-row {
+    .inline-row {
       display: flex;
       gap: 8px;
     }
@@ -175,6 +184,19 @@
       color: var(--primary);
     }
 
+    .btn-add-player {
+      background: var(--primary);
+      border: none;
+      color: #fff;
+      padding: 0 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Saved Places */
     .places-list {
       display: flex;
       flex-wrap: wrap;
@@ -191,7 +213,6 @@
       align-items: center;
       gap: 8px;
       cursor: pointer;
-      transition: 0.2s;
     }
 
     .place-chip:hover {
@@ -204,83 +225,41 @@
       padding: 0 2px;
     }
 
-    /* Time Controls */
-    .tabs {
-      display: flex;
-      gap: 8px;
-    }
-
-    .tab-btn {
-      flex: 1;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 8px;
-      border-radius: 10px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .tab-btn.active {
-      border-color: var(--primary);
-      color: var(--primary);
-      background: rgba(59, 130, 246, 0.1);
-    }
-
-    .quick-times {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-    }
-
-    .q-btn {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 8px 4px;
-      border-radius: 8px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .q-btn:hover {
-      border-color: var(--primary);
-    }
-
     /* Live Timer */
     .timer-box {
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 16px;
       text-align: center;
-      display: none;
+      display: flex;
       flex-direction: column;
       gap: 12px;
     }
 
-    .timer-box.show {
-      display: flex;
-    }
-
     .timer-display {
-      font-size: 2.2rem;
+      font-size: 2.3rem;
       font-weight: 800;
       letter-spacing: 2px;
       font-variant-numeric: tabular-nums;
       color: var(--primary);
     }
 
+    .timer-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: -6px;
+    }
+
     .timer-actions {
       display: flex;
       gap: 8px;
       justify-content: center;
+      flex-wrap: wrap;
     }
 
     .t-btn {
-      padding: 8px 18px;
+      padding: 9px 18px;
       border-radius: 10px;
       border: none;
       font-weight: 700;
@@ -289,39 +268,113 @@
     }
 
     .t-start { background: var(--accent); color: #fff; }
-    .t-pause { background: #f59e0b; color: #fff; }
-    .t-reset { background: var(--card-hover); color: var(--text); border: 1px solid var(--border); }
+    .t-pause { background: var(--warning); color: #fff; }
+    .t-plus { background: var(--card-hover); color: var(--text); border: 1px solid var(--border); }
+    .t-reset { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); }
 
-    /* Players Stepper */
-    .stepper {
+    /* Players List */
+    .players-list {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .player-item {
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 6px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: 0.2s;
     }
 
-    .step-btn {
-      width: 42px;
-      height: 42px;
-      border-radius: 10px;
-      border: none;
-      background: var(--card-hover);
-      color: var(--text);
-      font-size: 1.3rem;
+    .player-item.active-player {
+      border-right: 4px solid var(--accent);
+    }
+
+    .player-item.left-player {
+      opacity: 0.65;
+      border-right: 4px solid var(--danger);
+    }
+
+    .p-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .p-name {
       font-weight: 800;
+      font-size: 0.98rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-in { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+    .dot-out { background: var(--danger); }
+
+    .p-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .p-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .p-cost {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--accent);
+      min-width: 58px;
+      text-align: left;
+    }
+
+    .p-toggle-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 700;
+      font-size: 0.8rem;
       cursor: pointer;
     }
 
-    .step-btn:active {
-      transform: scale(0.95);
+    .btn-leave {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.35);
     }
 
-    .players-count {
-      font-size: 1.2rem;
-      font-weight: 800;
+    .btn-rejoin {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .btn-del-player {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .btn-del-player:hover {
+      color: var(--danger);
     }
 
     /* Toggle Switch */
@@ -329,7 +382,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
     }
 
@@ -352,33 +405,26 @@
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
 
-    .res-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      text-align: center;
-    }
-
-    .res-item {
-      background: rgba(11, 15, 25, 0.6);
-      padding: 12px;
+    .total-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(11, 15, 25, 0.65);
+      padding: 12px 16px;
       border-radius: 12px;
       border: 1px solid var(--border);
     }
 
-    .res-label {
-      font-size: 0.8rem;
+    .total-banner span {
       color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 700;
     }
 
-    .res-value {
-      font-size: 1.5rem;
+    .total-banner strong {
+      font-size: 1.45rem;
       font-weight: 800;
-      margin-top: 2px;
-    }
-
-    .res-value.highlight {
-      color: var(--accent);
+      color: #fff;
     }
 
     .whatsapp-btn {
@@ -401,10 +447,6 @@
     .whatsapp-btn:hover {
       filter: brightness(1.05);
     }
-
-    .hidden {
-      display: none !important;
-    }
   </style>
 </head>
 <body>
@@ -412,7 +454,7 @@
   <div class="app">
     <header>
       <h1>🎮 حاسبة البلاي ستيشن</h1>
-      <p>احسب الوقت والقطة بينكم في ثواني</p>
+      <p>حساب عادل بالثانية لكل لاعب حسب وقت دخوله وخروجه</p>
     </header>
 
     <!-- 1. وضع اللعب والأسعار -->
@@ -429,114 +471,273 @@
       <div class="row-2">
         <div class="input-group">
           <label for="singleRate">سعر ساعة السينجل</label>
-          <input type="number" id="singleRate" value="40" min="0" oninput="calculate()">
+          <input type="number" id="singleRate" value="40" min="0">
         </div>
         <div class="input-group">
           <label for="multiRate">سعر ساعة المالتي</label>
-          <input type="number" id="multiRate" value="60" min="0" oninput="calculate()">
+          <input type="number" id="multiRate" value="60" min="0">
         </div>
       </div>
 
-      <!-- حفظ الأماكن -->
-      <div class="save-place-row">
+      <div class="inline-row">
         <input type="text" id="placeName" placeholder="اسم المكان (مثلاً: سايبر التحدي)">
         <button class="btn-small" onclick="savePlace()">+ حفظ المكان</button>
       </div>
       <div class="places-list" id="placesList"></div>
     </div>
 
-    <!-- 2. مدة اللعب -->
+    <!-- 2. العداد المباشر -->
     <div class="card">
       <div class="card-title">
-        <span>2. مدة اللعب</span>
+        <span>2. عداد الجلسة</span>
+        <span class="badge-active" id="activeCountBadge">2 بيلعبوا دلوقتي</span>
       </div>
 
-      <div class="tabs">
-        <button class="tab-btn active" id="tabManual" onclick="switchTimeTab('manual')">⏱️ تحديد يدوي</button>
-        <button class="tab-btn" id="tabTimer" onclick="switchTimeTab('timer')">▶️ مؤقت مباشر</button>
-      </div>
-
-      <!-- يدوي -->
-      <div id="manualBox" style="display:flex; flex-direction:column; gap:10px;">
-        <div class="row-2">
-          <div class="input-group">
-            <label for="hoursInput">ساعات</label>
-            <input type="number" id="hoursInput" value="1" min="0" oninput="calculate()">
-          </div>
-          <div class="input-group">
-            <label for="minutesInput">دقائق</label>
-            <input type="number" id="minutesInput" value="30" min="0" max="59" oninput="calculate()">
-          </div>
-        </div>
-        <div class="quick-times">
-          <button class="q-btn" onclick="setQuickTime(1, 0)">ساعة</button>
-          <button class="q-btn" onclick="setQuickTime(1, 30)">ساعة ونص</button>
-          <button class="q-btn" onclick="setQuickTime(2, 0)">ساعتين</button>
-          <button class="q-btn" onclick="setQuickTime(3, 0)">3 ساعات</button>
-        </div>
-      </div>
-
-      <!-- مؤقت مباشر -->
-      <div class="timer-box" id="timerBox">
+      <div class="timer-box">
         <div class="timer-display" id="timerDisplay">00:00:00</div>
+        <div class="timer-sub" id="rateStatusText">سعر الساعة الحالي: 40 ج</div>
         <div class="timer-actions">
-          <button class="t-btn t-start" id="startBtn" onclick="toggleTimer()">ابدأ</button>
-          <button class="t-btn t-reset" onclick="resetTimer()">تصفير</button>
+          <button class="t-btn t-start" id="startBtn" onclick="toggleTimer()">▶️ ابدأ اللعب</button>
+          <button class="t-btn t-plus" onclick="addMinutes(15)" title="تقديم الوقت 15 دقيقة">+15 د</button>
+          <button class="t-btn t-reset" onclick="resetSession()">تصفير</button>
         </div>
       </div>
     </div>
 
-    <!-- 3. عدد اللعيبة -->
+    <!-- 3. اللعيبة (دخول وخروج في أي وقت) -->
     <div class="card">
       <div class="card-title">
-        <span>3. عدد اللعيبة</span>
+        <span>3. اللعيبة (دخول وخروج أثناء اللعب)</span>
       </div>
 
-      <div class="stepper">
-        <button class="step-btn" onclick="changePlayers(-1)">-</button>
-        <div class="players-count"><span id="playersDisplay">2</span> لعيبة</div>
-        <button class="step-btn" onclick="changePlayers(1)">+</button>
-      </div>
+      <form class="inline-row" onsubmit="addPlayer(event)">
+        <input type="text" id="newPlayerName" placeholder="اكتب اسم اللاعب (مثلاً: كريم، أحمد...)">
+        <button type="submit" class="btn-add-player">+ دخول</button>
+      </form>
 
-      <div class="toggle-row">
-        <label for="roundCheck" style="color:var(--text); cursor:pointer;">تقريب نصيب الفرد لأقرب 5 جنيه (لتسهيل الفكة)</label>
-        <input type="checkbox" id="roundCheck" onchange="calculate()">
+      <div class="players-list" id="playersList"></div>
+
+      <div class="toggle-row" style="margin-top:4px;">
+        <label for="roundCheck" style="color:var(--text); cursor:pointer;">تقريب حساب كل فرد لأقرب 5 جنيه (للفكة)</label>
+        <input type="checkbox" id="roundCheck" onchange="renderPlayers()">
       </div>
     </div>
 
-    <!-- النتيجة -->
+    <!-- النتيجة النهائية -->
     <div class="result-card">
-      <div class="res-grid">
-        <div class="res-item">
-          <div class="res-label">إجمالي الحساب</div>
-          <div class="res-value" id="totalCost">60 ج</div>
-        </div>
-        <div class="res-item">
-          <div class="res-label">قطة الفرد الواحد</div>
-          <div class="res-value highlight" id="perPerson">30 ج</div>
-        </div>
+      <div class="total-banner">
+        <span>إجمالي حساب الجهاز</span>
+        <strong id="totalCost">0 ج</strong>
       </div>
 
       <button class="whatsapp-btn" onclick="copyWhatsApp()">
-        📋 نسخ الملخص للواتساب
+        📋 نسخ كشف الحساب للواتساب
       </button>
     </div>
   </div>
 
   <script>
     let mode = 'single';
-    let timeTab = 'manual';
-    let players = 2;
     let currentPlace = '';
-
-    // Timer state
     let timerInterval = null;
-    let elapsedSeconds = 0;
     let isRunning = false;
+    let totalSeconds = 0;
+    let totalCost = 0;
 
-    // Load saved places
+    // قائمة اللعيبة الافتراضية (تقدر تعدلهم أو تمسحهم)
+    let players = [
+      { id: 1, name: 'كريم', active: true, secondsPlayed: 0, cost: 0 },
+      { id: 2, name: 'لاعب 2', active: true, secondsPlayed: 0, cost: 0 }
+    ];
+    let nextId = 3;
+
+    // الأماكن المحفوظة
     let savedPlaces = JSON.parse(localStorage.getItem('ps_places') || '[]');
 
+    function getCurrentRate() {
+      return mode === 'single'
+        ? (parseFloat(document.getElementById('singleRate').value) || 0)
+        : (parseFloat(document.getElementById('multiRate').value) || 0);
+    }
+
+    function updateRateLabel() {
+      const rate = getCurrentRate();
+      const modeName = mode === 'single' ? 'سينجل' : 'مالتي';
+      document.getElementById('rateStatusText').textContent = `الوضع: ${modeName} (${rate} ج/ساعة)`;
+    }
+
+    document.getElementById('singleRate').addEventListener('input', updateRateLabel);
+    document.getElementById('multiRate').addEventListener('input', updateRateLabel);
+
+    function setMode(newMode) {
+      mode = newMode;
+      document.getElementById('btnSingle').classList.toggle('active', mode === 'single');
+      document.getElementById('btnMulti').classList.toggle('active', mode === 'multi');
+      updateRateLabel();
+    }
+
+    // حساب كل ثانية تمر (أو مجموعة ثواني)
+    function advanceTime(secondsToAdd) {
+      const activePlayers = players.filter(p => p.active);
+      const ratePerSecond = getCurrentRate() / 3600;
+      const stepCost = ratePerSecond * secondsToAdd;
+
+      totalSeconds += secondsToAdd;
+      totalCost += stepCost;
+
+      if (activePlayers.length > 0) {
+        const sharePerPlayer = stepCost / activePlayers.length;
+        activePlayers.forEach(p => {
+          p.secondsPlayed += secondsToAdd;
+          p.cost += sharePerPlayer;
+        });
+      }
+
+      updateTimerDisplay();
+      renderPlayers();
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById('startBtn');
+      if (isRunning) {
+        clearInterval(timerInterval);
+        isRunning = false;
+        btn.textContent = '▶️ استكمال';
+        btn.className = 't-btn t-start';
+      } else {
+        if (players.filter(p => p.active).length === 0) {
+          alert('لازم يكون في لاعب واحد على الأقل جوه اللعب!');
+          return;
+        }
+        isRunning = true;
+        btn.textContent = '⏸️ إيقاف مؤقت';
+        btn.className = 't-btn t-pause';
+        timerInterval = setInterval(() => {
+          advanceTime(1);
+        }, 1000);
+      }
+    }
+
+    function addMinutes(mins) {
+      if (players.filter(p => p.active).length === 0) {
+        alert('لازم يكون في لاعب واحد على الأقل جوه اللعب!');
+        return;
+      }
+      advanceTime(mins * 60);
+    }
+
+    function resetSession() {
+      if (totalSeconds > 0 && !confirm('متأكد إنك عايز تصفر الوقت والحساب وتبدأ قعدة جديدة؟')) {
+        return;
+      }
+      clearInterval(timerInterval);
+      isRunning = false;
+      totalSeconds = 0;
+      totalCost = 0;
+      players.forEach(p => {
+        p.secondsPlayed = 0;
+        p.cost = 0;
+      });
+      const btn = document.getElementById('startBtn');
+      btn.textContent = '▶️ ابدأ اللعب';
+      btn.className = 't-btn t-start';
+      updateTimerDisplay();
+      renderPlayers();
+    }
+
+    function formatDuration(sec) {
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      if (h > 0) return `${h} س و ${m} د`;
+      if (m > 0) return `${m} د و ${s} ث`;
+      return `${s} ثانية`;
+    }
+
+    function updateTimerDisplay() {
+      const h = Math.floor(totalSeconds / 3600);
+      const m = Math.floor((totalSeconds % 3600) / 60);
+      const s = totalSeconds % 60;
+      document.getElementById('timerDisplay').textContent =
+        `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      document.getElementById('totalCost').textContent = `${Math.round(totalCost * 10) / 10} ج`;
+    }
+
+    function addPlayer(e) {
+      e.preventDefault();
+      const input = document.getElementById('newPlayerName');
+      const name = input.value.trim();
+      if (!name) return;
+
+      players.push({
+        id: nextId++,
+        name: name,
+        active: true,
+        secondsPlayed: 0,
+        cost: 0
+      });
+      input.value = '';
+      renderPlayers();
+    }
+
+    function togglePlayerStatus(id) {
+      const player = players.find(p => p.id === id);
+      if (!player) return;
+      player.active = !player.active;
+      renderPlayers();
+    }
+
+    function removePlayer(id) {
+      const player = players.find(p => p.id === id);
+      if (!player) return;
+      if (player.secondsPlayed > 0 && !confirm(`حذف "${player.name}" من القائمة؟`)) return;
+      players = players.filter(p => p.id !== id);
+      renderPlayers();
+    }
+
+    function formatPlayerCost(rawCost) {
+      const roundTo5 = document.getElementById('roundCheck').checked;
+      if (roundTo5 && rawCost > 0) {
+        return Math.ceil(rawCost / 5) * 5;
+      }
+      return Math.round(rawCost * 10) / 10;
+    }
+
+    function renderPlayers() {
+      const list = document.getElementById('playersList');
+      list.innerHTML = '';
+
+      const activeCount = players.filter(p => p.active).length;
+      document.getElementById('activeCountBadge').textContent = `${activeCount} بيلعبوا دلوقتي`;
+
+      players.forEach(p => {
+        const item = document.createElement('div');
+        item.className = `player-item ${p.active ? 'active-player' : 'left-player'}`;
+
+        const costDisplay = formatPlayerCost(p.cost);
+        const statusText = p.active ? 'بيلعب حالياً' : 'خرج من اللعب';
+
+        item.innerHTML = `
+          <div class="p-info">
+            <div class="p-name">
+              <span class="status-dot ${p.active ? 'dot-in' : 'dot-out'}"></span>
+              <span>${p.name}</span>
+            </div>
+            <div class="p-meta">${statusText} • لعب: ${formatDuration(p.secondsPlayed)}</div>
+          </div>
+          <div class="p-right">
+            <div class="p-cost">${costDisplay} ج</div>
+            <button class="p-toggle-btn ${p.active ? 'btn-leave' : 'btn-rejoin'}" onclick="togglePlayerStatus(${p.id})">
+              ${p.active ? 'خروج' : 'رجوع'}
+            </button>
+            <button class="btn-del-player" onclick="removePlayer(${p.id})" title="حذف">×</button>
+          </div>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    // حفظ الأماكن
     function renderPlaces() {
       const container = document.getElementById('placesList');
       container.innerHTML = '';
@@ -571,7 +772,7 @@
       document.getElementById('singleRate').value = place.single;
       document.getElementById('multiRate').value = place.multi;
       currentPlace = place.name;
-      calculate();
+      updateRateLabel();
     }
 
     function deletePlace(idx) {
@@ -580,136 +781,34 @@
       renderPlaces();
     }
 
-    function setMode(newMode) {
-      mode = newMode;
-      document.getElementById('btnSingle').classList.toggle('active', mode === 'single');
-      document.getElementById('btnMulti').classList.toggle('active', mode === 'multi');
-      calculate();
-    }
-
-    function switchTimeTab(tab) {
-      timeTab = tab;
-      document.getElementById('tabManual').classList.toggle('active', tab === 'manual');
-      document.getElementById('tabTimer').classList.toggle('active', tab === 'timer');
-      document.getElementById('manualBox').classList.toggle('hidden', tab !== 'manual');
-      document.getElementById('timerBox').classList.toggle('show', tab === 'timer');
-      calculate();
-    }
-
-    function setQuickTime(h, m) {
-      document.getElementById('hoursInput').value = h;
-      document.getElementById('minutesInput').value = m;
-      calculate();
-    }
-
-    function toggleTimer() {
-      const btn = document.getElementById('startBtn');
-      if (isRunning) {
-        clearInterval(timerInterval);
-        isRunning = false;
-        btn.textContent = 'استكمال';
-        btn.className = 't-btn t-start';
-      } else {
-        isRunning = true;
-        btn.textContent = 'إيقاف مؤقت';
-        btn.className = 't-btn t-pause';
-        timerInterval = setInterval(() => {
-          elapsedSeconds++;
-          updateTimerDisplay();
-          calculate();
-        }, 1000);
-      }
-    }
-
-    function resetTimer() {
-      clearInterval(timerInterval);
-      isRunning = false;
-      elapsedSeconds = 0;
-      const btn = document.getElementById('startBtn');
-      btn.textContent = 'ابدأ';
-      btn.className = 't-btn t-start';
-      updateTimerDisplay();
-      calculate();
-    }
-
-    function updateTimerDisplay() {
-      const h = Math.floor(elapsedSeconds / 3600);
-      const m = Math.floor((elapsedSeconds % 3600) / 60);
-      const s = elapsedSeconds % 60;
-      document.getElementById('timerDisplay').textContent =
-        `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-    }
-
-    function changePlayers(delta) {
-      players = Math.min(12, Math.max(1, players + delta));
-      document.getElementById('playersDisplay').textContent = players;
-      calculate();
-    }
-
-    function getTotalHours() {
-      if (timeTab === 'manual') {
-        const h = parseFloat(document.getElementById('hoursInput').value) || 0;
-        const m = parseFloat(document.getElementById('minutesInput').value) || 0;
-        return h + (m / 60);
-      } else {
-        return elapsedSeconds / 3600;
-      }
-    }
-
-    function calculate() {
-      const rate = mode === 'single'
-        ? (parseFloat(document.getElementById('singleRate').value) || 0)
-        : (parseFloat(document.getElementById('multiRate').value) || 0);
-
-      const totalHours = getTotalHours();
-      const total = rate * totalHours;
-      let share = total / players;
-
-      if (document.getElementById('roundCheck').checked && share > 0) {
-        share = Math.ceil(share / 5) * 5;
-      }
-
-      document.getElementById('totalCost').textContent = `${Math.round(total * 10) / 10} ج`;
-      document.getElementById('perPerson').textContent = `${Math.round(share * 10) / 10} ج`;
-    }
-
     function copyWhatsApp() {
-      const rate = mode === 'single'
-        ? document.getElementById('singleRate').value
-        : document.getElementById('multiRate').value;
-      const modeText = mode === 'single' ? 'سينجل' : 'مالتي';
       const totalText = document.getElementById('totalCost').textContent;
-      const shareText = document.getElementById('perPerson').textContent;
-
-      let durationText = '';
-      if (timeTab === 'manual') {
-        const h = document.getElementById('hoursInput').value || 0;
-        const m = document.getElementById('minutesInput').value || 0;
-        durationText = `${h} ساعة و ${m} دقيقة`;
-      } else {
-        durationText = document.getElementById('timerDisplay').textContent;
-      }
-
+      const durationText = document.getElementById('timerDisplay').textContent;
       const placeLine = currentPlace ? `📍 المكان: ${currentPlace}\n` : '';
-      const msg = `🎮 *حساب البلاي ستيشن*\n` +
+
+      let playersLines = players.map(p => {
+        const c = formatPlayerCost(p.cost);
+        return `• *${p.name}*: ${c} ج (${formatDuration(p.secondsPlayed)})`;
+      }).join('\n');
+
+      const msg = `🎮 *كشف حساب البلاي ستيشن*\n` +
         placeLine +
-        `🕹️ الوضع: ${modeText} (${rate} ج/ساعة)\n` +
-        `⏱️ المدة: ${durationText}\n` +
-        `👥 العدد: ${players} لعيبة\n` +
-        `💰 الإجمالي: ${totalText}\n` +
-        `✅ *قطة الفرد: ${shareText}*`;
+        `⏱️ إجمالي وقت القعدة: ${durationText}\n` +
+        `💰 إجمالي الحساب: ${totalText}\n\n` +
+        `👥 *تفاصيل كل لاعب:*\n${playersLines}`;
 
       navigator.clipboard.writeText(msg).then(() => {
         const btn = document.querySelector('.whatsapp-btn');
         const original = btn.innerHTML;
-        btn.innerHTML = '✅ تم النسخ! ابعته في الجروب';
+        btn.innerHTML = '✅ تم نسخ الكشف بالأسماء!';
         setTimeout(() => btn.innerHTML = original, 2000);
       });
     }
 
-    // Init
+    // تشغيل مبدئي
+    updateRateLabel();
     renderPlaces();
-    calculate();
+    renderPlayers();
   </script>
 </body>
 </html>
