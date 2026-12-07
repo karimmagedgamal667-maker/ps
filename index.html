@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حاسبة البلاي ستيشن</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131b2e;
+      --card-hover: #1a243d;
+      --border: #23304d;
+      --primary: #3b82f6;
+      --primary-glow: rgba(59, 130, 246, 0.25);
+      --accent: #10b981;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding-bottom: 30px;
+    }
+
+    header {
+      text-align: center;
+      padding: 12px 0 4px;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 2px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Mode Switch */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--bg);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .mode-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 10px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .mode-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px var(--primary-glow);
+    }
+
+    /* Inputs */
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    input[type="number"],
+    input[type="text"] {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+    }
+
+    /* Saved Places */
+    .save-place-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-small {
+      background: var(--card-hover);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.2s;
+    }
+
+    .btn-small:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .places-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .place-chip {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .place-chip:hover {
+      border-color: var(--primary);
+    }
+
+    .place-chip span.del {
+      color: var(--danger);
+      font-weight: 800;
+      padding: 0 2px;
+    }
+
+    /* Time Controls */
+    .tabs {
+      display: flex;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: rgba(59, 130, 246, 0.1);
+    }
+
+    .quick-times {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .q-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 4px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .q-btn:hover {
+      border-color: var(--primary);
+    }
+
+    /* Live Timer */
+    .timer-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .timer-box.show {
+      display: flex;
+    }
+
+    .timer-display {
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+    }
+
+    .timer-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .t-btn {
+      padding: 8px 18px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .t-start { background: var(--accent); color: #fff; }
+    .t-pause { background: #f59e0b; color: #fff; }
+    .t-reset { background: var(--card-hover); color: var(--text); border: 1px solid var(--border); }
+
+    /* Players Stepper */
+    .stepper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px;
+    }
+
+    .step-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      border: none;
+      background: var(--card-hover);
+      color: var(--text);
+      font-size: 1.3rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .step-btn:active {
+      transform: scale(0.95);
+    }
+
+    .players-count {
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    /* Toggle Switch */
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Result Box */
+    .result-card {
+      background: linear-gradient(145deg, #16223b, #0f172a);
+      border: 1px solid var(--primary);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .res-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      text-align: center;
+    }
+
+    .res-item {
+      background: rgba(11, 15, 25, 0.6);
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .res-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .res-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .res-value.highlight {
+      color: var(--accent);
+    }
+
+    .whatsapp-btn {
+      width: 100%;
+      background: #25d366;
+      color: #062411;
+      border: none;
+      padding: 13px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: 0.2s;
+    }
+
+    .whatsapp-btn:hover {
+      filter: brightness(1.05);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app">
+    <header>
+      <h1>🎮 حاسبة البلاي ستيشن</h1>
+      <p>احسب الوقت والقطة بينكم في ثواني</p>
+    </header>
+
+    <!-- 1. وضع اللعب والأسعار -->
+    <div class="card">
+      <div class="card-title">
+        <span>1. وضع اللعب وسعر الساعة (جنيه)</span>
+      </div>
+
+      <div class="mode-switch">
+        <button class="mode-btn active" id="btnSingle" onclick="setMode('single')">🕹️ سينجل (1 ضد 1)</button>
+        <button class="mode-btn" id="btnMulti" onclick="setMode('multi')">👥 مالتي (4 دراعات)</button>
+      </div>
+
+      <div class="row-2">
+        <div class="input-group">
+          <label for="singleRate">سعر ساعة السينجل</label>
+          <input type="number" id="singleRate" value="40" min="0" oninput="calculate()">
+        </div>
+        <div class="input-group">
+          <label for="multiRate">سعر ساعة المالتي</label>
+          <input type="number" id="multiRate" value="60" min="0" oninput="calculate()">
+        </div>
+      </div>
+
+      <!-- حفظ الأماكن -->
+      <div class="save-place-row">
+        <input type="text" id="placeName" placeholder="اسم المكان (مثلاً: سايبر التحدي)">
+        <button class="btn-small" onclick="savePlace()">+ حفظ المكان</button>
+      </div>
+      <div class="places-list" id="placesList"></div>
+    </div>
+
+    <!-- 2. مدة اللعب -->
+    <div class="card">
+      <div class="card-title">
+        <span>2. مدة اللعب</span>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" id="tabManual" onclick="switchTimeTab('manual')">⏱️ تحديد يدوي</button>
+        <button class="tab-btn" id="tabTimer" onclick="switchTimeTab('timer')">▶️ مؤقت مباشر</button>
+      </div>
+
+      <!-- يدوي -->
+      <div id="manualBox" style="display:flex; flex-direction:column; gap:10px;">
+        <div class="row-2">
+          <div class="input-group">
+            <label for="hoursInput">ساعات</label>
+            <input type="number" id="hoursInput" value="1" min="0" oninput="calculate()">
+          </div>
+          <div class="input-group">
+            <label for="minutesInput">دقائق</label>
+            <input type="number" id="minutesInput" value="30" min="0" max="59" oninput="calculate()">
+          </div>
+        </div>
+        <div class="quick-times">
+          <button class="q-btn" onclick="setQuickTime(1, 0)">ساعة</button>
+          <button class="q-btn" onclick="setQuickTime(1, 30)">ساعة ونص</button>
+          <button class="q-btn" onclick="setQuickTime(2, 0)">ساعتين</button>
+          <button class="q-btn" onclick="setQuickTime(3, 0)">3 ساعات</button>
+        </div>
+      </div>
+
+      <!-- مؤقت مباشر -->
+      <div class="timer-box" id="timerBox">
+        <div class="timer-display" id="timerDisplay">00:00:00</div>
+        <div class="timer-actions">
+          <button class="t-btn t-start" id="startBtn" onclick="toggleTimer()">ابدأ</button>
+          <button class="t-btn t-reset" onclick="resetTimer()">تصفير</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. عدد اللعيبة -->
+    <div class="card">
+      <div class="card-title">
+        <span>3. عدد اللعيبة</span>
+      </div>
+
+      <div class="stepper">
+        <button class="step-btn" onclick="changePlayers(-1)">-</button>
+        <div class="players-count"><span id="playersDisplay">2</span> لعيبة</div>
+        <button class="step-btn" onclick="changePlayers(1)">+</button>
+      </div>
+
+      <div class="toggle-row">
+        <label for="roundCheck" style="color:var(--text); cursor:pointer;">تقريب نصيب الفرد لأقرب 5 جنيه (لتسهيل الفكة)</label>
+        <input type="checkbox" id="roundCheck" onchange="calculate()">
+      </div>
+    </div>
+
+    <!-- النتيجة -->
+    <div class="result-card">
+      <div class="res-grid">
+        <div class="res-item">
+          <div class="res-label">إجمالي الحساب</div>
+          <div class="res-value" id="totalCost">60 ج</div>
+        </div>
+        <div class="res-item">
+          <div class="res-label">قطة الفرد الواحد</div>
+          <div class="res-value highlight" id="perPerson">30 ج</div>
+        </div>
+      </div>
+
+      <button class="whatsapp-btn" onclick="copyWhatsApp()">
+        📋 نسخ الملخص للواتساب
+      </button>
+    </div>
+  </div>
+
+  <script>
+    let mode = 'single';
+    let timeTab = 'manual';
+    let players = 2;
+    let currentPlace = '';
+
+    // Timer state
+    let timerInterval = null;
+    let elapsedSeconds = 0;
+    let isRunning = false;
+
+    // Load saved places
+    let savedPlaces = JSON.parse(localStorage.getItem('ps_places') || '[]');
+
+    function renderPlaces() {
+      const container = document.getElementById('placesList');
+      container.innerHTML = '';
+      savedPlaces.forEach((place, idx) => {
+        const chip = document.createElement('div');
+        chip.className = 'place-chip';
+        chip.innerHTML = `
+          <span onclick="applyPlace(${idx})">📍 ${place.name} (${place.single}/${place.multi})</span>
+          <span class="del" onclick="deletePlace(${idx})">×</span>
+        `;
+        container.appendChild(chip);
+      });
+    }
+
+    function savePlace() {
+      const nameInput = document.getElementById('placeName');
+      const name = nameInput.value.trim();
+      if (!name) return alert('اكتب اسم المكان الأول');
+
+      const single = parseFloat(document.getElementById('singleRate').value) || 0;
+      const multi = parseFloat(document.getElementById('multiRate').value) || 0;
+
+      savedPlaces.push({ name, single, multi });
+      localStorage.setItem('ps_places', JSON.stringify(savedPlaces));
+      currentPlace = name;
+      nameInput.value = '';
+      renderPlaces();
+    }
+
+    function applyPlace(idx) {
+      const place = savedPlaces[idx];
+      document.getElementById('singleRate').value = place.single;
+      document.getElementById('multiRate').value = place.multi;
+      currentPlace = place.name;
+      calculate();
+    }
+
+    function deletePlace(idx) {
+      savedPlaces.splice(idx, 1);
+      localStorage.setItem('ps_places', JSON.stringify(savedPlaces));
+      renderPlaces();
+    }
+
+    function setMode(newMode) {
+      mode = newMode;
+      document.getElementById('btnSingle').classList.toggle('active', mode === 'single');
+      document.getElementById('btnMulti').classList.toggle('active', mode === 'multi');
+      calculate();
+    }
+
+    function switchTimeTab(tab) {
+      timeTab = tab;
+      document.getElementById('tabManual').classList.toggle('active', tab === 'manual');
+      document.getElementById('tabTimer').classList.toggle('active', tab === 'timer');
+      document.getElementById('manualBox').classList.toggle('hidden', tab !== 'manual');
+      document.getElementById('timerBox').classList.toggle('show', tab === 'timer');
+      calculate();
+    }
+
+    function setQuickTime(h, m) {
+      document.getElementById('hoursInput').value = h;
+      document.getElementById('minutesInput').value = m;
+      calculate();
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById('startBtn');
+      if (isRunning) {
+        clearInterval(timerInterval);
+        isRunning = false;
+        btn.textContent = 'استكمال';
+        btn.className = 't-btn t-start';
+      } else {
+        isRunning = true;
+        btn.textContent = 'إيقاف مؤقت';
+        btn.className = 't-btn t-pause';
+        timerInterval = setInterval(() => {
+          elapsedSeconds++;
+          updateTimerDisplay();
+          calculate();
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      isRunning = false;
+      elapsedSeconds = 0;
+      const btn = document.getElementById('startBtn');
+      btn.textContent = 'ابدأ';
+      btn.className = 't-btn t-start';
+      updateTimerDisplay();
+      calculate();
+    }
+
+    function updateTimerDisplay() {
+      const h = Math.floor(elapsedSeconds / 3600);
+      const m = Math.floor((elapsedSeconds % 3600) / 60);
+      const s = elapsedSeconds % 60;
+      document.getElementById('timerDisplay').textContent =
+        `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function changePlayers(delta) {
+      players = Math.min(12, Math.max(1, players + delta));
+      document.getElementById('playersDisplay').textContent = players;
+      calculate();
+    }
+
+    function getTotalHours() {
+      if (timeTab === 'manual') {
+        const h = parseFloat(document.getElementById('hoursInput').value) || 0;
+        const m = parseFloat(document.getElementById('minutesInput').value) || 0;
+        return h + (m / 60);
+      } else {
+        return elapsedSeconds / 3600;
+      }
+    }
+
+    function calculate() {
+      const rate = mode === 'single'
+        ? (parseFloat(document.getElementById('singleRate').value) || 0)
+        : (parseFloat(document.getElementById('multiRate').value) || 0);
+
+      const totalHours = getTotalHours();
+      const total = rate * totalHours;
+      let share = total / players;
+
+      if (document.getElementById('roundCheck').checked && share > 0) {
+        share = Math.ceil(share / 5) * 5;
+      }
+
+      document.getElementById('totalCost').textContent = `${Math.round(total * 10) / 10} ج`;
+      document.getElementById('perPerson').textContent = `${Math.round(share * 10) / 10} ج`;
+    }
+
+    function copyWhatsApp() {
+      const rate = mode === 'single'
+        ? document.getElementById('singleRate').value
+        : document.getElementById('multiRate').value;
+      const modeText = mode === 'single' ? 'سينجل' : 'مالتي';
+      const totalText = document.getElementById('totalCost').textContent;
+      const shareText = document.getElementById('perPerson').textContent;
+
+      let durationText = '';
+      if (timeTab === 'manual') {
+        const h = document.getElementById('hoursInput').value || 0;
+        const m = document.getElementById('minutesInput').value || 0;
+        durationText = `${h} ساعة و ${m} دقيقة`;
+      } else {
+        durationText = document.getElementById('timerDisplay').textContent;
+      }
+
+      const placeLine = currentPlace ? `📍 المكان: ${currentPlace}\n` : '';
+      const msg = `🎮 *حساب البلاي ستيشن*\n` +
+        placeLine +
+        `🕹️ الوضع: ${modeText} (${rate} ج/ساعة)\n` +
+        `⏱️ المدة: ${durationText}\n` +
+        `👥 العدد: ${players} لعيبة\n` +
+        `💰 الإجمالي: ${totalText}\n` +
+        `✅ *قطة الفرد: ${shareText}*`;
+
+      navigator.clipboard.writeText(msg).then(() => {
+        const btn = document.querySelector('.whatsapp-btn');
+        const original = btn.innerHTML;
+        btn.innerHTML = '✅ تم النسخ! ابعته في الجروب';
+        setTimeout(() => btn.innerHTML = original, 2000);
+      });
+    }
+
+    // Init
+    renderPlaces();
+    calculate();
+  </script>
+</body>
+</html>
