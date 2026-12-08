@@ -95,7 +95,6 @@
       font-weight: 700;
     }
 
-    /* Mode Switch */
     .mode-switch {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -124,7 +123,6 @@
       box-shadow: 0 4px 12px var(--primary-glow);
     }
 
-    /* Inputs */
     .row-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -196,7 +194,6 @@
       white-space: nowrap;
     }
 
-    /* Saved Places */
     .places-list {
       display: flex;
       flex-wrap: wrap;
@@ -225,7 +222,6 @@
       padding: 0 2px;
     }
 
-    /* Live Timer */
     .timer-box {
       background: var(--bg);
       border: 1px solid var(--border);
@@ -272,7 +268,6 @@
     .t-plus { background: var(--card-hover); color: var(--text); border: 1px solid var(--border); }
     .t-reset { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); }
 
-    /* Players List */
     .players-list {
       display: flex;
       flex-direction: column;
@@ -377,7 +372,6 @@
       color: var(--danger);
     }
 
-    /* Toggle Switch */
     .toggle-row {
       display: flex;
       justify-content: space-between;
@@ -393,7 +387,6 @@
       cursor: pointer;
     }
 
-    /* Result Box */
     .result-card {
       background: linear-gradient(145deg, #16223b, #0f172a);
       border: 1px solid var(--primary);
@@ -454,10 +447,9 @@
   <div class="app">
     <header>
       <h1>🎮 حاسبة البلاي ستيشن</h1>
-      <p>حساب عادل بالثانية لكل لاعب حسب وقت دخوله وخروجه</p>
+      <p>يعد بالوقت الحقيقي حتى لو قفلت شاشة الموبايل</p>
     </header>
 
-    <!-- 1. وضع اللعب والأسعار -->
     <div class="card">
       <div class="card-title">
         <span>1. وضع اللعب وسعر الساعة (جنيه)</span>
@@ -471,11 +463,11 @@
       <div class="row-2">
         <div class="input-group">
           <label for="singleRate">سعر ساعة السينجل</label>
-          <input type="number" id="singleRate" value="40" min="0">
+          <input type="number" id="singleRate" value="40" min="0" oninput="onRateOrModeChange()">
         </div>
         <div class="input-group">
           <label for="multiRate">سعر ساعة المالتي</label>
-          <input type="number" id="multiRate" value="60" min="0">
+          <input type="number" id="multiRate" value="60" min="0" oninput="onRateOrModeChange()">
         </div>
       </div>
 
@@ -486,7 +478,6 @@
       <div class="places-list" id="placesList"></div>
     </div>
 
-    <!-- 2. العداد المباشر -->
     <div class="card">
       <div class="card-title">
         <span>2. عداد الجلسة</span>
@@ -495,7 +486,7 @@
 
       <div class="timer-box">
         <div class="timer-display" id="timerDisplay">00:00:00</div>
-        <div class="timer-sub" id="rateStatusText">سعر الساعة الحالي: 40 ج</div>
+        <div class="timer-sub" id="rateStatusText">الوضع: سينجل (40 ج/ساعة)</div>
         <div class="timer-actions">
           <button class="t-btn t-start" id="startBtn" onclick="toggleTimer()">▶️ ابدأ اللعب</button>
           <button class="t-btn t-plus" onclick="addMinutes(15)" title="تقديم الوقت 15 دقيقة">+15 د</button>
@@ -504,7 +495,6 @@
       </div>
     </div>
 
-    <!-- 3. اللعيبة (دخول وخروج في أي وقت) -->
     <div class="card">
       <div class="card-title">
         <span>3. اللعيبة (دخول وخروج أثناء اللعب)</span>
@@ -519,11 +509,10 @@
 
       <div class="toggle-row" style="margin-top:4px;">
         <label for="roundCheck" style="color:var(--text); cursor:pointer;">تقريب حساب كل فرد لأقرب 5 جنيه (للفكة)</label>
-        <input type="checkbox" id="roundCheck" onchange="renderPlayers()">
+        <input type="checkbox" id="roundCheck" onchange="render()">
       </div>
     </div>
 
-    <!-- النتيجة النهائية -->
     <div class="result-card">
       <div class="total-banner">
         <span>إجمالي حساب الجهاز</span>
@@ -537,53 +526,73 @@
   </div>
 
   <script>
-    let mode = 'single';
-    let currentPlace = '';
+    const SESSION_KEY = 'ps_live_session_v1';
+    const PLACES_KEY = 'ps_places';
+
     let timerInterval = null;
-    let isRunning = false;
-    let totalSeconds = 0;
-    let totalCost = 0;
+    let savedPlaces = JSON.parse(localStorage.getItem(PLACES_KEY) || '[]');
 
-    // قائمة اللعيبة الافتراضية (تقدر تعدلهم أو تمسحهم)
-    let players = [
-      { id: 1, name: 'كريم', active: true, secondsPlayed: 0, cost: 0 },
-      { id: 2, name: 'لاعب 2', active: true, secondsPlayed: 0, cost: 0 }
-    ];
-    let nextId = 3;
+    function createDefaultSession() {
+      return {
+        mode: 'single',
+        singleRate: 40,
+        multiRate: 60,
+        currentPlace: '',
+        isRunning: false,
+        lastTickMs: null,
+        totalSeconds: 0,
+        totalCost: 0,
+        nextId: 3,
+        players: [
+          { id: 1, name: 'كريم', active: true, secondsPlayed: 0, cost: 0 },
+          { id: 2, name: 'لاعب 2', active: true, secondsPlayed: 0, cost: 0 }
+        ]
+      };
+    }
 
-    // الأماكن المحفوظة
-    let savedPlaces = JSON.parse(localStorage.getItem('ps_places') || '[]');
+    let session = loadSession();
+
+    function loadSession() {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        if (!raw) return createDefaultSession();
+        const parsed = JSON.parse(raw);
+        return { ...createDefaultSession(), ...parsed };
+      } catch {
+        return createDefaultSession();
+      }
+    }
+
+    function saveSession() {
+      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    }
 
     function getCurrentRate() {
-      return mode === 'single'
-        ? (parseFloat(document.getElementById('singleRate').value) || 0)
-        : (parseFloat(document.getElementById('multiRate').value) || 0);
+      return session.mode === 'single'
+        ? (parseFloat(session.singleRate) || 0)
+        : (parseFloat(session.multiRate) || 0);
     }
 
-    function updateRateLabel() {
-      const rate = getCurrentRate();
-      const modeName = mode === 'single' ? 'سينجل' : 'مالتي';
-      document.getElementById('rateStatusText').textContent = `الوضع: ${modeName} (${rate} ج/ساعة)`;
+    // تسوية أي وقت مر فعلياً منذ آخر لحظة (حتى لو الشاشة كانت مقفولة)
+    function syncElapsedRealTime() {
+      if (!session.isRunning || !session.lastTickMs) return;
+      const now = Date.now();
+      const elapsedSec = Math.floor((now - session.lastTickMs) / 1000);
+      if (elapsedSec > 0) {
+        applySeconds(elapsedSec);
+        session.lastTickMs += elapsedSec * 1000;
+        saveSession();
+      }
     }
 
-    document.getElementById('singleRate').addEventListener('input', updateRateLabel);
-    document.getElementById('multiRate').addEventListener('input', updateRateLabel);
-
-    function setMode(newMode) {
-      mode = newMode;
-      document.getElementById('btnSingle').classList.toggle('active', mode === 'single');
-      document.getElementById('btnMulti').classList.toggle('active', mode === 'multi');
-      updateRateLabel();
-    }
-
-    // حساب كل ثانية تمر (أو مجموعة ثواني)
-    function advanceTime(secondsToAdd) {
-      const activePlayers = players.filter(p => p.active);
+    function applySeconds(secondsToAdd) {
+      if (secondsToAdd <= 0) return;
+      const activePlayers = session.players.filter(p => p.active);
       const ratePerSecond = getCurrentRate() / 3600;
       const stepCost = ratePerSecond * secondsToAdd;
 
-      totalSeconds += secondsToAdd;
-      totalCost += stepCost;
+      session.totalSeconds += secondsToAdd;
+      session.totalCost += stepCost;
 
       if (activePlayers.length > 0) {
         const sharePerPlayer = stepCost / activePlayers.length;
@@ -592,57 +601,87 @@
           p.cost += sharePerPlayer;
         });
       }
+    }
 
-      updateTimerDisplay();
-      renderPlayers();
+    function onRateOrModeChange() {
+      syncElapsedRealTime();
+      session.singleRate = parseFloat(document.getElementById('singleRate').value) || 0;
+      session.multiRate = parseFloat(document.getElementById('multiRate').value) || 0;
+      saveSession();
+      render();
+    }
+
+    function setMode(newMode) {
+      syncElapsedRealTime();
+      session.mode = newMode;
+      saveSession();
+      render();
+    }
+
+    function startLoop() {
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        syncElapsedRealTime();
+        render();
+      }, 500);
     }
 
     function toggleTimer() {
-      const btn = document.getElementById('startBtn');
-      if (isRunning) {
+      syncElapsedRealTime();
+      if (session.isRunning) {
+        session.isRunning = false;
+        session.lastTickMs = null;
         clearInterval(timerInterval);
-        isRunning = false;
-        btn.textContent = '▶️ استكمال';
-        btn.className = 't-btn t-start';
       } else {
-        if (players.filter(p => p.active).length === 0) {
+        if (session.players.filter(p => p.active).length === 0) {
           alert('لازم يكون في لاعب واحد على الأقل جوه اللعب!');
           return;
         }
-        isRunning = true;
-        btn.textContent = '⏸️ إيقاف مؤقت';
-        btn.className = 't-btn t-pause';
-        timerInterval = setInterval(() => {
-          advanceTime(1);
-        }, 1000);
+        session.isRunning = true;
+        session.lastTickMs = Date.now();
+        startLoop();
       }
+      saveSession();
+      render();
     }
 
     function addMinutes(mins) {
-      if (players.filter(p => p.active).length === 0) {
+      syncElapsedRealTime();
+      if (session.players.filter(p => p.active).length === 0) {
         alert('لازم يكون في لاعب واحد على الأقل جوه اللعب!');
         return;
       }
-      advanceTime(mins * 60);
+      applySeconds(mins * 60);
+      if (session.isRunning) {
+        session.lastTickMs = Date.now();
+      }
+      saveSession();
+      render();
     }
 
     function resetSession() {
-      if (totalSeconds > 0 && !confirm('متأكد إنك عايز تصفر الوقت والحساب وتبدأ قعدة جديدة؟')) {
+      syncElapsedRealTime();
+      if (session.totalSeconds > 0 && !confirm('متأكد إنك عايز تصفر الوقت والحساب وتبدأ قعدة جديدة؟')) {
         return;
       }
       clearInterval(timerInterval);
-      isRunning = false;
-      totalSeconds = 0;
-      totalCost = 0;
-      players.forEach(p => {
-        p.secondsPlayed = 0;
-        p.cost = 0;
-      });
-      const btn = document.getElementById('startBtn');
-      btn.textContent = '▶️ ابدأ اللعب';
-      btn.className = 't-btn t-start';
-      updateTimerDisplay();
-      renderPlayers();
+      const keepRates = {
+        singleRate: session.singleRate,
+        multiRate: session.multiRate,
+        mode: session.mode,
+        currentPlace: session.currentPlace
+      };
+      session = {
+        ...createDefaultSession(),
+        ...keepRates,
+        players: session.players.map(p => ({
+          ...p,
+          secondsPlayed: 0,
+          cost: 0
+        }))
+      };
+      saveSession();
+      render();
     }
 
     function formatDuration(sec) {
@@ -654,45 +693,45 @@
       return `${s} ثانية`;
     }
 
-    function updateTimerDisplay() {
-      const h = Math.floor(totalSeconds / 3600);
-      const m = Math.floor((totalSeconds % 3600) / 60);
-      const s = totalSeconds % 60;
-      document.getElementById('timerDisplay').textContent =
-        `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-      document.getElementById('totalCost').textContent = `${Math.round(totalCost * 10) / 10} ج`;
-    }
-
     function addPlayer(e) {
       e.preventDefault();
+      syncElapsedRealTime();
       const input = document.getElementById('newPlayerName');
       const name = input.value.trim();
       if (!name) return;
 
-      players.push({
-        id: nextId++,
-        name: name,
+      session.players.push({
+        id: session.nextId++,
+        name,
         active: true,
         secondsPlayed: 0,
         cost: 0
       });
       input.value = '';
-      renderPlayers();
+      if (session.isRunning) session.lastTickMs = Date.now();
+      saveSession();
+      render();
     }
 
     function togglePlayerStatus(id) {
-      const player = players.find(p => p.id === id);
+      syncElapsedRealTime();
+      const player = session.players.find(p => p.id === id);
       if (!player) return;
       player.active = !player.active;
-      renderPlayers();
+      if (session.isRunning) session.lastTickMs = Date.now();
+      saveSession();
+      render();
     }
 
     function removePlayer(id) {
-      const player = players.find(p => p.id === id);
+      syncElapsedRealTime();
+      const player = session.players.find(p => p.id === id);
       if (!player) return;
       if (player.secondsPlayed > 0 && !confirm(`حذف "${player.name}" من القائمة؟`)) return;
-      players = players.filter(p => p.id !== id);
-      renderPlayers();
+      session.players = session.players.filter(p => p.id !== id);
+      if (session.isRunning) session.lastTickMs = Date.now();
+      saveSession();
+      render();
     }
 
     function formatPlayerCost(rawCost) {
@@ -703,14 +742,44 @@
       return Math.round(rawCost * 10) / 10;
     }
 
-    function renderPlayers() {
+    function render() {
+      document.getElementById('btnSingle').classList.toggle('active', session.mode === 'single');
+      document.getElementById('btnMulti').classList.toggle('active', session.mode === 'multi');
+
+      if (document.activeElement !== document.getElementById('singleRate')) {
+        document.getElementById('singleRate').value = session.singleRate;
+      }
+      if (document.activeElement !== document.getElementById('multiRate')) {
+        document.getElementById('multiRate').value = session.multiRate;
+      }
+
+      const rate = getCurrentRate();
+      const modeName = session.mode === 'single' ? 'سينجل' : 'مالتي';
+      document.getElementById('rateStatusText').textContent = `الوضع: ${modeName} (${rate} ج/ساعة)`;
+
+      const h = Math.floor(session.totalSeconds / 3600);
+      const m = Math.floor((session.totalSeconds % 3600) / 60);
+      const s = session.totalSeconds % 60;
+      document.getElementById('timerDisplay').textContent =
+        `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      document.getElementById('totalCost').textContent = `${Math.round(session.totalCost * 10) / 10} ج`;
+
+      const startBtn = document.getElementById('startBtn');
+      if (session.isRunning) {
+        startBtn.textContent = '⏸️ إيقاف مؤقت';
+        startBtn.className = 't-btn t-pause';
+      } else {
+        startBtn.textContent = session.totalSeconds > 0 ? '▶️ استكمال' : '▶️ ابدأ اللعب';
+        startBtn.className = 't-btn t-start';
+      }
+
       const list = document.getElementById('playersList');
       list.innerHTML = '';
 
-      const activeCount = players.filter(p => p.active).length;
+      const activeCount = session.players.filter(p => p.active).length;
       document.getElementById('activeCountBadge').textContent = `${activeCount} بيلعبوا دلوقتي`;
 
-      players.forEach(p => {
+      session.players.forEach(p => {
         const item = document.createElement('div');
         item.className = `player-item ${p.active ? 'active-player' : 'left-player'}`;
 
@@ -737,7 +806,6 @@
       });
     }
 
-    // حفظ الأماكن
     function renderPlaces() {
       const container = document.getElementById('placesList');
       container.innerHTML = '';
@@ -761,32 +829,36 @@
       const multi = parseFloat(document.getElementById('multiRate').value) || 0;
 
       savedPlaces.push({ name, single, multi });
-      localStorage.setItem('ps_places', JSON.stringify(savedPlaces));
-      currentPlace = name;
+      localStorage.setItem(PLACES_KEY, JSON.stringify(savedPlaces));
+      session.currentPlace = name;
+      saveSession();
       nameInput.value = '';
       renderPlaces();
     }
 
     function applyPlace(idx) {
+      syncElapsedRealTime();
       const place = savedPlaces[idx];
-      document.getElementById('singleRate').value = place.single;
-      document.getElementById('multiRate').value = place.multi;
-      currentPlace = place.name;
-      updateRateLabel();
+      session.singleRate = place.single;
+      session.multiRate = place.multi;
+      session.currentPlace = place.name;
+      saveSession();
+      render();
     }
 
     function deletePlace(idx) {
       savedPlaces.splice(idx, 1);
-      localStorage.setItem('ps_places', JSON.stringify(savedPlaces));
+      localStorage.setItem(PLACES_KEY, JSON.stringify(savedPlaces));
       renderPlaces();
     }
 
     function copyWhatsApp() {
+      syncElapsedRealTime();
       const totalText = document.getElementById('totalCost').textContent;
       const durationText = document.getElementById('timerDisplay').textContent;
-      const placeLine = currentPlace ? `📍 المكان: ${currentPlace}\n` : '';
+      const placeLine = session.currentPlace ? `📍 المكان: ${session.currentPlace}\n` : '';
 
-      let playersLines = players.map(p => {
+      let playersLines = session.players.map(p => {
         const c = formatPlayerCost(p.cost);
         return `• *${p.name}*: ${c} ج (${formatDuration(p.secondsPlayed)})`;
       }).join('\n');
@@ -805,10 +877,18 @@
       });
     }
 
-    // تشغيل مبدئي
-    updateRateLabel();
+    // تحديث فوري بمجرد رجوعك للمتصفح بعد قفل الشاشة
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        syncElapsedRealTime();
+        render();
+      }
+    });
+
+    syncElapsedRealTime();
     renderPlaces();
-    renderPlayers();
+    render();
+    if (session.isRunning) startLoop();
   </script>
 </body>
 </html>
